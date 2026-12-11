@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eefb;--card:#fff;--ink:#1e1433;--mute:#6b6280;--line:#e4dcf0;--accent:#ff4f9a;--ok:#1f9d61;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "DM Sans",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--accent);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
+.sp{flex:1}
+.btn{border:1.5px solid var(--ink);background:var(--card);padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f6f2fc}
+.btn.hot{background:var(--accent);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.btn.hot:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:330px 1fr 320px;gap:18px;padding:18px 22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:17px;margin-bottom:10px}
+.drop{border:2px dashed #c9bde0;border-radius:12px;padding:22px 14px;text-align:center;color:var(--mute);cursor:pointer;transition:.15s}
+.drop.on,.drop:hover{border-color:var(--accent);background:#fff5fa;color:var(--ink)}
+.drop b{display:block;color:var(--ink);font-size:15px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:calc(100vh - 250px);overflow:auto;padding-right:2px}
+.item{display:grid;grid-template-columns:72px 1fr auto;gap:10px;padding:8px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:#fff}
+.item.sel{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.item canvas{width:72px;height:72px;border-radius:8px;background:#f4f1f8;object-fit:contain}
+.item input.nm{width:100%;border:0;border-bottom:1px dashed var(--line);padding:2px 0;font-weight:700;font-size:14px;background:none}
+.item input.nm:focus{outline:none;border-bottom-color:var(--accent)}
+.x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:18px;line-height:1;padding:0 4px;align-self:start}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;cursor:pointer;color:var(--mute)}
+.chip.on{color:#fff;border-color:transparent}
+.stage{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.canvasWrap{background:repeating-conic-gradient(#eee8f6 0 25%,#fff 0 50%) 0 0/20px 20px;border-radius:var(--r);border:1px solid var(--line);display:grid;place-items:center;padding:16px;min-height:420px}
+#big{max-width:100%;max-height:calc(100vh - 230px);box-shadow:0 10px 30px rgba(30,20,51,.15);border-radius:4px}
+.empty{color:var(--mute);text-align:center;padding:40px}
+.empty b{display:block;color:var(--ink);font-family:"Bricolage Grotesque";font-size:22px;margin-bottom:6px}
+.bigchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bigchips .chip{font-size:14px;padding:6px 12px}
+.side{display:flex;flex-direction:column;gap:14px}
+label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+label.f:first-of-type{margin-top:0}
+.seg{display:flex;background:#efe9f7;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:6px 4px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500}
+.seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rng{display:flex;gap:10px;align-items:center}
+.rng span{font-size:13px;color:var(--mute);min-width:38px;text-align:right}
+input.t,select.t{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid9{display:grid;grid-template-columns:repeat(3,28px);gap:4px}
+.grid9 button{width:28px;height:28px;border:1.5px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;padding:0}
+.grid9 button.on{background:var(--ink);border-color:var(--ink)}
+.grid9 button.na{visibility:hidden}
+.assetrow{display:flex;gap:10px;align-items:center}
+.assetrow img{width:54px;height:54px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#eee8f6 0 25%,#fff 0 50%) 0 0/10px 10px}
+.hint{font-size:12px;color:var(--mute);margin-top:5px;overflow-wrap:anywhere}
+.tagset{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 8px;align-items:center;font-size:13px}
+.tagset input[type=color]{width:30px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0;background:none}
+.tagset .ic{width:26px;height:26px;object-fit:contain}
+details summary{cursor:pointer;font-weight:700;font-size:13px;margin-top:12px}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:10px}
+.msg.ok{background:#e3f5ea;color:var(--ok)}
+.msg.err{background:#fde4e4;color:#c53030}
+.prog{height:6px;background:#efe9f7;border-radius:99px;overflow:hidden;margin-top:10px}
+.prog div{height:100%;background:var(--accent);width:0;transition:width .2s}
+@media (max-width:1180px){main{grid-template-columns:300px 1fr}.side{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media (max-width:760px){main{grid-template-columns:1fr;padding:12px}.stage{position:static}.canvasWrap{min-height:260px}.list{max-height:none}.top{padding:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i>✦</i>Stamp</div>
+  <span class="hint" id="count" style="margin:0">Watermark + dietary badges, Shopify-ready</span>
+  <div class="sp"></div>
+  <button class="btn ghost" id="openBtn" hidden>Open folder</button>
+  <button class="btn hot" id="exportBtn" disabled>Export all</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Photos</h2>
+    <div class="drop" id="drop"><b>Drop sweet photos here</b>or click to choose. PNG, JPG or WebP.
+      <input type="file" id="files" accept="image/*" multiple hidden></div>
+    <p class="hint">Tip: put tags in the file name and they're ticked for you, e.g. <code>cola-bottles_vg_gf.png</code>. Stamp also remembers the badges for sweets you've done before.</p>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="stage">
+    <div class="canvasWrap" id="wrap">
+      <div class="empty" id="empty"><b>Nothing here yet</b>Drop in a photo of a new sweet to see it stamped.</div>
+      <canvas id="big" hidden></canvas>
+    </div>
+    <div class="card" id="bigBar" hidden>
+      <div class="bigchips" id="bigChips"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm ghost" id="copyAll">Use these badges on every photo</button>
+        <span class="hint" id="dims" style="margin:0"></span>
+      </div>
+    </div>
+    <div id="exportMsg"></div>
+    <div id="progWrap" hidden><div class="prog"><div id="prog"></div></div></div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <h2>Size</h2>
+      <label class="f">Canvas</label>
+      <div class="seg" data-k="size"><button data-v="2048">2048 square</button><button data-v="1200">1200 square</button><button data-v="orig">Original</button></div>
+      <p class="hint">2048 × 2048 is what Shopify recommends for product images.</p>
+      <label class="f">Photo</label>
+      <div class="seg" data-k="fit"><button data-v="cover">Fill (crop edges)</button><button data-v="contain">Fit whole photo</button></div>
+      <div data-when="fit=contain">
+        <label class="f">Space around the sweet</label>
+        <div class="rng"><input type="range" min="0" max="25" data-k="pad"><span data-show="pad"></span></div>
+      </div>
+      <label class="f">Background</label>
+      <div class="row"><input type="color" data-k="bg" style="width:44px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0"><span class="hint" style="margin:0">Fills transparent areas and the space around</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Watermark</h2>
+      <div class="seg" data-k="wmType"><button data-v="logo">Logo</button><button data-v="text">Text</button><button data-v="none">None</button></div>
+      <div data-when="wmType=logo">
+        <label class="f">Your logo</label>
+        <div class="assetrow"><img id="logoPrev" alt="" hidden><label class="btn sm ghost" style="cursor:pointer">Upload logo<input type="file" id="logoFile" accept="image/*" hidden></label><button class="btn sm ghost" id="logoRm" hidden>Remove</button></div>
+        <p class="hint">A PNG with a transparent background looks best. It's saved for next time.</p>
+      </div>
+      <div data-when="wmType=text">
+        <label class="f">Text</label>
+        <input class="t" data-k="wmText">
+        <div class="row" style="margin-top:8px"><input type="color" data-k="wmColor" style="width:44px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0"><span class="hint" style="margin:0">Text colour</span></div>
+      </div>
+      <div data-when="wmType!=none">
+        <label class="f">Style</label>
+        <div class="seg" data-k="wmMode"><button data-v="corner">One mark</button><button data-v="tiled">Tiled across</button></div>
+        <div data-when="wmMode=corner"><label class="f">Position</label><div class="grid9" data-k="wmPos"></div></div>
+        <label class="f">Size</label>
+        <div class="rng"><input type="range" min="6" max="60" data-k="wmSize"><span data-show="wmSize"></span></div>
+        <div data-when="wmMode=corner"><label class="f">Distance from edge</label>
+        <div class="rng"><input type="range" min="0" max="20" data-k="wmMargin"><span data-show="wmMargin"></span></div></div>
+        <label class="f">Opacity</label>
+        <div class="rng"><input type="range" min="5" max="100" data-k="wmOpacity"><span data-show="wmOpacity"></span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Dietary badges</h2>
+      <label class="f">Look</label>
+      <div class="seg" data-k="badgeStyle"><button data-v="smm">SMM icons</button><button data-v="bold">Bold</button><button data-v="solid">Solid</button><button data-v="outline">Outline</button></div>
+      <label class="f">Position</label>
+      <div class="grid9" data-k="badgePos"></div>
+      <label class="f">Layout</label>
+      <div class="seg" data-k="badgeDir"><button data-v="row">In a row</button><button data-v="col">Stacked</button></div>
+      <label class="f">Halal badge</label>
+      <div class="seg" data-k="halalPos"><button data-v="tc">Top middle</button><button data-v="tr">Top right</button><button data-v="with">With the others</button></div>
+      <label class="f">Size</label>
+      <div class="rng"><input type="range" min="5" max="25" data-k="badgeSize"><span data-show="badgeSize"></span></div>
+      <label class="f">Gap between badges</label>
+      <div class="rng"><input type="range" min="0" max="8" data-k="badgeGap"><span data-show="badgeGap"></span></div>
+      <label class="f">Distance from edge</label>
+      <div class="rng"><input type="range" min="0" max="12" data-k="margin"><span data-show="margin"></span></div>
+      <details>
+        <summary>Colours and your own icons</summary>
+        <div class="tagset" id="tagset" style="margin-top:10px"></div>
+        <p class="hint">Colours apply to the Bold, Solid and Outline looks. Got the original icon files? Upload a PNG for any badge and Stamp uses that instead.</p>
+      </details>
+      <button class="btn sm ghost" id="resetLook" style="margin-top:14px">Reset to the SMM look</button>
+    </section>
+
+    <section class="card">
+      <h2>Export</h2>
+      <label class="f">Format</label>
+      <div class="seg" data-k="format"><button data-v="jpg">JPG</button><button data-v="png">PNG</button><button data-v="webp">WebP</button></div>
+      <div data-when="format!=png">
+        <label class="f">Quality</label>
+        <div class="rng"><input type="range" min="60" max="100" data-k="quality"><span data-show="quality"></span></div>
+      </div>
+      <p class="hint" id="folderHint"></p>
+    </section>
+  </aside>
+</main>
+<input type="file" id="badgeFile" accept="image/*" hidden>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TAGS = [
+  {k:"v", code:"V", name:"Vegetarian"},
+  {k:"gf", code:"GF", name:"Gluten free"},
+  {k:"vg", code:"VG", name:"Vegan"},
+  {k:"df", code:"DF", name:"Dairy free"},
+  {k:"halal", code:"HALAL", name:"Halal"},
+];
+const FONT = '"Bricolage Grotesque", "Arial Black", "Helvetica Neue", Arial, sans-serif';
+const DEFAULTS = {size:"2048", fit:"cover", pad:6, bg:"#ffffff", wmType:"logo", wmText:"sweetmouthfulmixes.co.uk", wmColor:"#1e1433",
+  wmMode:"corner", wmPos:"tl", wmSize:16, wmOpacity:75, wmMargin:6, badgeStyle:"smm", badgePos:"bc", badgeDir:"row", badgeSize:19, badgeGap:1, margin:2, halalPos:"tc",
+  format:"jpg", quality:90, ink:"#1e1433",
+  colors:{gf:"#e8a317", vg:"#2e9e4f", v:"#7cb342", df:"#2b7bd6", halal:"#0f8a7e"}, tagsByName:{}};
+let S = structuredClone(DEFAULTS), items = [], sel = null, assets = {}, batch = null;
+
+// ---------- settings
+async function boot() {
+  try {
+    const r = await (await fetch("/api/settings")).json();
+    const {assets: have, exportDir, ...saved} = r;
+    S = {...S, ...saved, colors:{...DEFAULTS.colors, ...(saved.colors||{})}, tagsByName:{...(saved.tagsByName||{})}};
+    $("#folderHint").textContent = "Saved to: " + exportDir;
+    await Promise.all((have||[]).map(loadAsset));
+  } catch (e) {}
+  try { await document.fonts.load(`800 40px "Bricolage Grotesque"`); } catch (e) {}
+  bindControls(); renderTagset(); syncControls(); redraw();
+}
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => fetch("/api/settings", {method:"POST", body:JSON.stringify(S)}), 400); }
+function loadAsset(kind) {
+  return new Promise(res => { const im = new Image(); im.onload = () => { assets[kind] = im; res(); }; im.onerror = () => res(); im.src = `/assets/${kind}.png?t=${Date.now()}`; });
+}
+
+// ---------- controls
+const POS9 = ["tl","tc","tr","ml","c","mr","bl","bc","br"];
+function bindControls() {
+  $$(".seg[data-k]").forEach(seg => seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; set(seg.dataset.k, b.dataset.v);
+  }));
+  $$(".grid9[data-k]").forEach(g => {
+    const k = g.dataset.k;
+    g.innerHTML = POS9.map(p => `<button data-v="${p}" title="${p}" class="${k==='badgePos' && p==='c' ? '' : ''}"></button>`).join("");
+    g.addEventListener("click", e => { const b = e.target.closest("button"); if (b) set(k, b.dataset.v); });
+  });
+  $$("input[data-k]").forEach(inp => inp.addEventListener("input", () => set(inp.dataset.k, inp.type === "range" ? +inp.value : inp.value)));
+}
+function set(k, v) {
+  if (k === "wmMode" && v !== S.wmMode) S.wmOpacity = v === "tiled" ? Math.min(S.wmOpacity, 18) : Math.max(S.wmOpacity, 70);
+  S[k] = v; syncControls(); redraw(); save(); }
+function syncControls() {
+  $$(".seg[data-k],.grid9[data-k]").forEach(g => [...g.children].forEach(b => b.classList.toggle("on", String(S[g.dataset.k]) === b.dataset.v)));
+  $$("input[data-k]").forEach(inp => { if (document.activeElement !== inp) inp.value = S[inp.dataset.k]; });
+  $$("[data-show]").forEach(s => s.textContent = S[s.dataset.show] + "%");
+  $$("[data-when]").forEach(el => {
+    const [, k, neg, v] = el.dataset.when.match(/(\w+)(!?)=(\w+)/);
+    el.hidden = neg ? String(S[k]) === v : String(S[k]) !== v;
+  });
+  $("#logoPrev").hidden = !assets.logo; $("#logoRm").hidden = !assets.logo;
+  if (assets.logo) $("#logoPrev").src = assets.logo.src;
+}
+function renderTagset() {
+  $("#tagset").innerHTML = TAGS.map(t => `
+    <input type="color" value="${S.colors[t.k]}" data-color="${t.k}">
+    <span>${t.name}</span>
+    ${assets["badge-"+t.k] ? `<img class="ic" src="${assets["badge-"+t.k].src}" alt="">` : `<span></span>`}
+    ${assets["badge-"+t.k] ? `<button class="btn sm ghost" data-rmicon="${t.k}">Remove</button>` : `<button class="btn sm ghost" data-icon="${t.k}">Upload</button>`}`).join("");
+}
+$("#tagset").addEventListener("input", e => { const k = e.target.dataset.color; if (k) { S.colors[k] = e.target.value; redraw(); save(); } });
+let iconFor = null;
+$("#tagset").addEventListener("click", async e => {
+  const t = e.target;
+  if (t.dataset.icon) { iconFor = t.dataset.icon; $("#badgeFile").click(); }
+  if (t.dataset.rmicon) { await fetch(`/api/asset?kind=badge-${t.dataset.rmicon}&remove=1`, {method:"POST"}); delete assets["badge-"+t.dataset.rmicon]; renderTagset(); redraw(); }
+});
+$("#badgeFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (f && iconFor) { await uploadAsset("badge-" + iconFor, f); renderTagset(); redraw(); } };
+$("#logoFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (f) { await uploadAsset("logo", f); if (S.wmType !== "logo") S.wmType = "logo"; syncControls(); redraw(); save(); } };
+$("#logoRm").onclick = async () => { await fetch("/api/asset?kind=logo&remove=1", {method:"POST"}); delete assets.logo; syncControls(); redraw(); };
+async function uploadAsset(kind, file) {
+  const im = await fileToImage(file);
+  const c = document.createElement("canvas"), max = 1600, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  c.width = Math.round(im.naturalWidth * k) || 600; c.height = Math.round(im.naturalHeight * k) || 600;
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  await fetch("/api/asset?kind=" + kind, {method:"POST", body:blob});
+  await loadAsset(kind);
+}
+function fileToImage(file) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("Couldn't read " + file.name)); im.src = URL.createObjectURL(file); });
+}
+
+// ---------- photos
+const drop = $("#drop");
+drop.onclick = () => $("#files").click();
+$("#files").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+["dragenter","dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("on"); }));
+["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === "drop" || !e.relatedTarget) drop.classList.remove("on"); }));
+document.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+const TAG_WORDS = {gf:"gf", glutenfree:"gf", vg:"vg", vegan:"vg", v:"v", veg:"v", veggie:"v", vegetarian:"v", df:"df", dairyfree:"df", halal:"halal"};
+function parseName(fname) {
+  const base = fname.replace(/\.[^.]+$/, "");
+  const parts = base.toLowerCase().split(/[\s_\-.]+/).filter(Boolean);
+  const tags = new Set(), keep = [];
+  parts.forEach(p => TAG_WORDS[p] ? tags.add(TAG_WORDS[p]) : keep.push(p));
+  return {name: keep.join("-") || "image", tags};
+}
+async function addFiles(list) {
+  for (const f of [...list].filter(f => f.type.startsWith("image/"))) {
+    try {
+      const img = await fileToImage(f);
+      const {name, tags} = parseName(f.name);
+      const remembered = S.tagsByName[name];
+      const it = {id: Math.random().toString(36).slice(2), img, name, tags: tags.size ? tags : new Set(remembered || [])};
+      items.push(it); if (!sel) sel = it;
+    } catch (e) { flash(e.message, "err"); }
+  }
+  renderList(); redraw();
+}
+function renderList() {
+  $("#list").innerHTML = items.map(it => `
+    <div class="item ${it === sel ? "sel" : ""}" data-id="${it.id}">
+      <canvas width="144" height="144" data-thumb="${it.id}"></canvas>
+      <div style="min-width:0">
+        <input class="nm" value="${esc(it.name)}" data-name="${it.id}" aria-label="File name">
+        <div class="chips">${chipHtml(it)}</div>
+      </div>
+      <button class="x" data-rm="${it.id}" title="Remove">×</button>
+    </div>`).join("");
+  $("#exportBtn").disabled = !items.length;
+  $("#exportBtn").textContent = items.length > 1 ? `Export all ${items.length}` : "Export";
+  $("#count").textContent = items.length ? `${items.length} photo${items.length === 1 ? "" : "s"}` : "Watermark + dietary badges, Shopify-ready";
+  items.forEach(drawThumb);
+}
+function chipHtml(it) {
+  return TAGS.map(t => `<button class="chip ${it.tags.has(t.k) ? "on" : ""}" style="${it.tags.has(t.k) ? `background:${S.colors[t.k]}` : ""}" data-tag="${t.k}" data-it="${it.id}" title="${t.name}">${t.code}</button>`).join("");
+}
+const byId = id => items.find(i => i.id === id);
+function toggleTag(it, k) { it.tags.has(k) ? it.tags.delete(k) : it.tags.add(k); refreshItem(it); }
+function refreshItem(it) {
+  const row = document.querySelector(`.item[data-id="${it.id}"] .chips`); if (row) row.innerHTML = chipHtml(it);
+  drawThumb(it); if (it === sel) redraw();
+}
+$("#list").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.tag) return toggleTag(byId(t.dataset.it), t.dataset.tag);
+  if (t.dataset.rm) { items = items.filter(i => i.id !== t.dataset.rm); if (sel && sel.id === t.dataset.rm) sel = items[0] || null; renderList(); return redraw(); }
+  const row = t.closest(".item"); if (row && !t.dataset.name) { sel = byId(row.dataset.id); $$(".item").forEach(r => r.classList.toggle("sel", r === row)); redraw(); }
+});
+$("#list").addEventListener("input", e => { const id = e.target.dataset.name; if (id) byId(id).name = e.target.value; });
+$("#list").addEventListener("focusin", e => { const id = e.target.dataset.name; if (id && sel?.id !== id) { sel = byId(id); $$(".item").forEach(r => r.classList.toggle("sel", r.dataset.id === id)); redraw(); } });
+$("#bigChips").addEventListener("click", e => { const k = e.target.dataset.tag; if (k && sel) toggleTag(sel, k); });
+$("#copyAll").onclick = () => { if (!sel) return; items.forEach(it => { it.tags = new Set(sel.tags); }); renderList(); redraw(); flash(`Badges copied to all ${items.length} photos.`, "ok"); };
+
+// ---------- drawing
+function dims(it) {
+  if (S.size === "orig") return [it.img.naturalWidth, it.img.naturalHeight];
+  return [+S.size, +S.size];
+}
+function anchor(pos, W, H, w, h, m) {
+  const col = pos === "c" ? "c" : pos[1], row = pos === "c" ? "m" : pos[0];
+  const x = col === "l" ? m : col === "r" ? W - m - w : (W - w) / 2;
+  const y = row === "t" ? m : row === "b" ? H - m - h : (H - h) / 2;
+  return [x, y];
+}
+function draw(ctx, it, W, H) {
+  const unit = Math.min(W, H);
+  ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
+  // photo
+  const iw = it.img.naturalWidth, ih = it.img.naturalHeight, pad = S.fit === "cover" ? 0 : unit * S.pad / 100;
+  const k = S.fit === "cover" ? Math.max(W / iw, H / ih) : Math.min((W - 2 * pad) / iw, (H - 2 * pad) / ih);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(it.img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
+  const m = unit * S.margin / 100;
+  // watermark
+  if (S.wmType !== "none" && (S.wmType === "text" ? S.wmText.trim() : assets.logo)) {
+    const mark = makeMark(unit * S.wmSize / 100);
+    ctx.save(); ctx.globalAlpha = S.wmOpacity / 100;
+    if (S.wmMode === "tiled") {
+      ctx.translate(W / 2, H / 2); ctx.rotate(-Math.PI / 7);
+      const sx = mark.width * 1.7, sy = mark.height * 3.2 + unit * .04, R = Math.hypot(W, H) / 2 + mark.width;
+      let r = 0;
+      for (let y = -R; y < R; y += sy, r++) for (let x = -R + (r % 2) * sx / 2; x < R; x += sx) ctx.drawImage(mark, x - mark.width / 2, y - mark.height / 2);
+    } else {
+      const [x, y] = anchor(S.wmPos, W, H, mark.width, mark.height, unit * S.wmMargin / 100);
+      ctx.drawImage(mark, x, y);
+    }
+    ctx.restore();
+  }
+  // badges
+  const d = unit * S.badgeSize / 100;
+  const apart = S.halalPos !== "with" && it.tags.has("halal");
+  if (apart) { const [hx, hy] = anchor(S.halalPos, W, H, d, d, unit * Math.max(S.margin, 4) / 100); drawBadge(ctx, TAGS.find(t => t.k === "halal"), hx, hy, d); }
+  const tags = TAGS.filter(t => it.tags.has(t.k) && !(apart && t.k === "halal"));
+  if (tags.length) {
+    const gap = unit * S.badgeGap / 100, sh = S.badgeStyle === "bold" ? d * .07 : 0;
+    const n = tags.length, len = n * d + (n - 1) * gap;
+    const [bw, bh] = S.badgeDir === "row" ? [len + sh, d + sh] : [d + sh, len + sh];
+    let [x, y] = anchor(S.badgePos, W, H, bw, bh, m);
+    tags.forEach(t => { drawBadge(ctx, t, x, y, d); S.badgeDir === "row" ? x += d + gap : y += d + gap; });
+  }
+}
+function makeMark(width) {
+  const c = document.createElement("canvas");
+  if (S.wmType === "text") {
+    const g = c.getContext("2d"), fs = 100;
+    g.font = `800 ${fs}px ${FONT}`;
+    const tw = g.measureText(S.wmText).width || 1, k = width / tw;
+    c.width = Math.ceil(width); c.height = Math.ceil(fs * k * 1.3);
+    const h = c.getContext("2d"); h.font = `800 ${fs * k}px ${FONT}`; h.fillStyle = S.wmColor; h.textBaseline = "middle";
+    h.fillText(S.wmText, 0, c.height / 2);
+  } else {
+    const L = assets.logo; c.width = Math.max(1, Math.round(width)); c.height = Math.max(1, Math.round(width * L.naturalHeight / L.naturalWidth));
+    const h = c.getContext("2d"); h.imageSmoothingQuality = "high"; h.drawImage(L, 0, 0, c.width, c.height);
+  }
+  return c;
+}
+function drawBadge(ctx, t, x, y, d) {
+  const icon = assets["badge-" + t.k];
+  if (icon) { const k = d / Math.max(icon.naturalWidth, icon.naturalHeight); ctx.drawImage(icon, x + (d - icon.naturalWidth * k) / 2, y + (d - icon.naturalHeight * k) / 2, icon.naturalWidth * k, icon.naturalHeight * k); return; }
+  if (S.badgeStyle === "smm") return drawSmm(ctx, t.k, x + d / 2, y + d / 2, d);
+  const col = S.colors[t.k], cx = x + d / 2, cy = y + d / 2, r = d / 2;
+  const circle = (ox = 0, oy = 0) => { ctx.beginPath(); ctx.arc(cx + ox, cy + oy, r - d * .03, 0, Math.PI * 2); };
+  let text = "#fff";
+  ctx.save();
+  if (S.badgeStyle === "bold") {
+    circle(d * .07, d * .07); ctx.fillStyle = S.ink; ctx.fill();
+    circle(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = d * .055; ctx.strokeStyle = S.ink; ctx.stroke();
+  } else if (S.badgeStyle === "solid") {
+    circle(); ctx.fillStyle = col; ctx.fill();
+  } else {
+    circle(); ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.fill(); ctx.lineWidth = d * .07; ctx.strokeStyle = col; ctx.stroke(); text = col;
+  }
+  const fs = t.code.length > 3 ? d * .2 : t.code.length > 1 ? d * .36 : d * .44;
+  ctx.font = `800 ${fs}px ${FONT}`; ctx.fillStyle = text; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(t.code, cx, cy + d * .025);
+  ctx.restore();
+}
+// SMM-style icons, drawn as vectors so they stay sharp at any size
+const SMM = {blue:"#4db3e2", red:"#b8355a", green:"#5c9e3c", leaf:"#6db33f", orange:"#f2992e", milk:"#4aaee3", cap:"#2f86bd", black:"#141414"};
+function leaf(ctx, x, y, len, w, deg, color) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(deg * Math.PI / 180);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * .5, -w, len, 0); ctx.quadraticCurveTo(len * .5, w, 0, 0);
+  ctx.fillStyle = color; ctx.fill(); ctx.restore();
+}
+function drawSmm(ctx, k, cx, cy, d) {
+  const r = d / 2;
+  const ringColor = k === "halal" ? SMM.black : (k === "gf" || k === "df") ? SMM.red : SMM.blue;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = d * .04;
+  ctx.beginPath(); ctx.arc(cx, cy, r * .95, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (k === "v") {
+    ctx.beginPath(); ctx.moveTo(cx - .27 * d, cy - .17 * d);
+    ctx.quadraticCurveTo(cx - .12 * d, cy + .02 * d, cx - .035 * d, cy + .3 * d);
+    ctx.lineTo(cx + .02 * d, cy + .29 * d);
+    ctx.quadraticCurveTo(cx - .07 * d, cy - .02 * d, cx - .19 * d, cy - .22 * d);
+    ctx.closePath(); ctx.fillStyle = SMM.green; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - .01 * d, cy + .29 * d); ctx.quadraticCurveTo(cx + .02 * d, cy - .02 * d, cx + .12 * d, cy - .1 * d);
+    ctx.strokeStyle = SMM.green; ctx.lineWidth = d * .045; ctx.stroke();
+    leaf(ctx, cx + .06 * d, cy - .05 * d, .27 * d, .12 * d, -38, SMM.green);
+  } else if (k === "vg") {
+    ctx.beginPath(); ctx.moveTo(cx + .02 * d, cy + .27 * d); ctx.quadraticCurveTo(cx - .01 * d, cy + .08 * d, cx - .02 * d, cy - .02 * d);
+    ctx.strokeStyle = SMM.green; ctx.lineWidth = d * .04; ctx.stroke();
+    leaf(ctx, cx - .02 * d, cy - .01 * d, .38 * d, .2 * d, 212, SMM.leaf);
+    leaf(ctx, cx + .005 * d, cy + .05 * d, .32 * d, .17 * d, -34, SMM.leaf);
+    ctx.save(); ctx.translate(cx + .15 * d, cy + .3 * d); ctx.rotate(-.12);
+    ctx.font = `italic 600 ${.11 * d}px "Brush Script MT","Segoe Script","Snell Roundhand",cursive`;
+    ctx.fillStyle = SMM.green; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Vegan", 0, 0); ctx.restore();
+  } else if (k === "gf") {
+    ctx.strokeStyle = SMM.orange; ctx.fillStyle = SMM.orange; ctx.lineWidth = d * .03;
+    ctx.beginPath(); ctx.moveTo(cx, cy + .34 * d); ctx.lineTo(cx, cy - .1 * d); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const y = cy + .17 * d - i * .1 * d;
+      ctx.beginPath(); ctx.ellipse(cx + .058 * d, y - .02 * d, .075 * d, .04 * d, -50 * Math.PI / 180, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx - .058 * d, y - .02 * d, .075 * d, .04 * d, -130 * Math.PI / 180, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.ellipse(cx, cy - .27 * d, .04 * d, .075 * d, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (k === "df") {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(.08);
+    ctx.fillStyle = SMM.milk;
+    ctx.beginPath(); ctx.moveTo(-.06 * d, -.2 * d); ctx.lineTo(.06 * d, -.2 * d); ctx.lineTo(.06 * d, -.12 * d);
+    ctx.quadraticCurveTo(.11 * d, -.1 * d, .11 * d, -.04 * d); ctx.lineTo(.11 * d, .27 * d);
+    ctx.quadraticCurveTo(.11 * d, .31 * d, .07 * d, .31 * d); ctx.lineTo(-.07 * d, .31 * d);
+    ctx.quadraticCurveTo(-.11 * d, .31 * d, -.11 * d, .27 * d); ctx.lineTo(-.11 * d, -.04 * d);
+    ctx.quadraticCurveTo(-.11 * d, -.1 * d, -.06 * d, -.12 * d); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = SMM.cap; ctx.fillRect(-.07 * d, -.28 * d, .14 * d, .08 * d);
+    ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillRect(-.085 * d, .02 * d, .17 * d, .1 * d);
+    ctx.fillStyle = SMM.cap; ctx.font = `800 ${.055 * d}px Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("MILK", 0, .072 * d);
+    ctx.restore();
+  } else if (k === "halal") {
+    ctx.fillStyle = SMM.black; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `700 ${.3 * d}px "Geeza Pro","Noto Naskh Arabic","Traditional Arabic","Arial",serif`;
+    ctx.fillText("حلال", cx, cy - .06 * d);
+    ctx.font = `800 ${.12 * d}px Arial, "Helvetica Neue", sans-serif`;
+    ctx.fillText("HALAL", cx, cy + .21 * d);
+  }
+  if (k === "gf" || k === "df") {
+    ctx.beginPath(); ctx.moveTo(cx + r * .66, cy - r * .66); ctx.lineTo(cx - r * .66, cy + r * .66);
+    ctx.strokeStyle = SMM.red; ctx.lineWidth = d * .065; ctx.lineCap = "butt"; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, r * .95 - d * .03, 0, Math.PI * 2);
+  ctx.strokeStyle = ringColor; ctx.lineWidth = d * (k === "halal" ? .045 : .065); ctx.stroke();
+  ctx.restore();
+}
+function render(it, maxSide) {
+  const [W, H] = dims(it), k = Math.min(1, maxSide / Math.max(W, H));
+  const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
+  draw(c.getContext("2d"), it, c.width, c.height); return c;
+}
+function drawThumb(it) {
+  const c = document.querySelector(`[data-thumb="${it.id}"]`); if (!c) return;
+  const r = render(it, 144), g = c.getContext("2d");
+  g.clearRect(0, 0, 144, 144); const k = Math.min(144 / r.width, 144 / r.height);
+  g.drawImage(r, (144 - r.width * k) / 2, (144 - r.height * k) / 2, r.width * k, r.height * k);
+}
+let raf;
+function redraw() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    $("#empty").hidden = !!sel; $("#big").hidden = !sel; $("#bigBar").hidden = !sel;
+    if (!sel) return;
+    const big = $("#big"), r = render(sel, 1400);
+    big.width = r.width; big.height = r.height; big.getContext("2d").drawImage(r, 0, 0);
+    const [W, H] = dims(sel);
+    $("#dims").textContent = `Exports at ${W} × ${H}`;
+    $("#bigChips").innerHTML = `<b style="font-size:13px;margin-right:4px">${esc(sel.name)}:</b>` + TAGS.map(t => `<button class="chip ${sel.tags.has(t.k) ? "on" : ""}" style="${sel.tags.has(t.k) ? `background:${S.colors[t.k]}` : ""}" data-tag="${t.k}">${t.name}</button>`).join("");
+    items.forEach(drawThumb);
+  });
+}
+
+// ---------- export
+function flash(text, kind) { $("#exportMsg").innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; }
+function stampBatch() { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+$("#exportBtn").onclick = async () => {
+  const btn = $("#exportBtn"); btn.disabled = true; flash("");
+  batch = stampBatch(); $("#progWrap").hidden = false; $("#prog").style.width = "0";
+  const mime = {jpg:"image/jpeg", png:"image/png", webp:"image/webp"}[S.format];
+  let ok = 0, failed = [], fellBack = false, total = 0;
+  for (const [i, it] of items.entries()) {
+    try {
+      const c = render(it, Infinity);
+      let blob = await new Promise(r => c.toBlob(r, mime, S.quality / 100));
+      let ext = S.format;
+      if (!blob || blob.type !== mime) { blob = await new Promise(r => c.toBlob(r, "image/png")); ext = "png"; fellBack = S.format !== "png"; }
+      const r = await fetch(`/api/export?name=${encodeURIComponent(it.name)}&ext=${ext}&batch=${batch}`, {method:"POST", body:blob});
+      const d = await r.json(); if (!r.ok) throw new Error(d.error);
+      ok++; total += d.bytes;
+      S.tagsByName[parseName(it.name).name] = [...it.tags];
+    } catch (e) { failed.push(`${it.name}: ${e.message}`); }
+    $("#prog").style.width = ((i + 1) / items.length * 100) + "%";
+  }
+  save();
+  $("#progWrap").hidden = true; btn.disabled = false; $("#openBtn").hidden = !ok;
+  flash(`Saved ${ok} image${ok === 1 ? "" : "s"} (${(total / 1048576).toFixed(1)} MB) to the ${batch} folder.` + (fellBack ? " This browser can't make WebP, so they were saved as PNG." : "") + (failed.length ? " Failed: " + failed.join("; ") : ""), failed.length ? "err" : "ok");
+};
+$("#resetLook").onclick = () => {
+  const keep = {tagsByName: S.tagsByName, wmText: S.wmText, format: S.format, quality: S.quality};
+  S = {...structuredClone(DEFAULTS), ...keep}; syncControls(); renderTagset(); redraw(); save();
+};
+$("#openBtn").onclick = () => fetch(`/api/open?batch=${batch || ""}`, {method:"POST"});
+
+boot();
+</script>
+</body>
+</html>
